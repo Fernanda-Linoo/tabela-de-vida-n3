@@ -1,0 +1,55 @@
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">UniRV</div>
+    <div>
+      <div class="title">Tabela de Vida Ecológica & Fator-Chave</div>
+      <div class="subtitle">Marchas analíticas agronômicas · Áreas Experimentais da UniRV — Rio Verde, GO</div>
+    </div>
+  </div>
+  <div class="ativo-box">
+    @if (service.cenarioAtivo(); as c) {
+      <span class="pill pill-ativo">ATIVO</span>
+      <div class="ativo-info">
+        <div class="ativo-nome" [title]="c.nome">{{ c.nome }}</div>
+        <div class="ativo-meta">{{ c.culturaNome }} · <em>{{ c.pragaCientifico }}</em> · {{ c.talhoes.length }} talhões × {{ c.numAmostrasPorTalhao }} amostras · {{ c.usuarioNome }}</div>
+      </div>
+    } @else {
+      <span class="muted">Nenhum cenário ativo</span>
+    }
+  </div>
+  <div class="top-actions">
+    <button class="btn" (click)="abrirAssistente()">+ Nova Coleta</button>
+    <button class="btn" [disabled]="!service.cenarioAtivo()" (click)="mostrarImportar.set(true)">⇪ Importar Planilha / TSV</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  @for (a of abas; track a.id) {
+    <button class="tab" [class.active]="service.abaAtiva() === a.id" (click)="service.abaAtiva.set(a.id)">{{ a.label }}</button>
+  }
+  @for (f of abasFuturas; track f) {
+    <button class="tab futura" disabled title="Prevista para a próxima entrega (RF012–RF018)">{{ f }}</button>
+  }
+</nav>
+
+<main class="content">
+  @switch (service.abaAtiva()) {
+    @case (0) { <app-cenarios-analiticos (novoCenario)="abrirAssistente()" /> }
+    @case (1) { <app-coleta-dados /> }
+    @case (2) { <app-tabela-vida /> }
+    @case (3) { <app-tabela-media /> }
+  }
+</main>
+
+@if (mostrarAssistente()) {
+  <app-tela-inicial-selecao (fechar)="mostrarAssistente.set(false)" />
+}
+@if (mostrarImportar()) {
+  <app-importar-modal (fechar)="mostrarImportar.set(false)" />
+}
+
+@if (service.erro(); as e) {
+  <div class="toast erro">{{ e }}</div>
+} @else if (service.aviso(); as a) {
+  <div class="toast">{{ a }}</div>
+}
