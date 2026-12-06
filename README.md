@@ -1,7 +1,7 @@
 # Sistema Web de Tabela de Vida Ecológica e Análise de Fator-Chave — UniRV
 
 Trabalho da N3 de **ESW239 — Desenvolvimento de Software para Web** (Prof. Me. Sergio Souza Novak).
-**Entrega inicial do sistema:** backend + frontend + banco cobrindo os requisitos **RF001 a RF011** do DERS.
+Backend + frontend + banco cobrindo os requisitos **RF001 a RF018** do DERS (entrega inicial: RF001–RF011; Abas 4 a 7: RF012–RF018).
 
 | | |
 |---|---|
@@ -57,7 +57,11 @@ sistema/
         ├── mapa-coleta.component.ts            # RF007–RF008
         ├── importar-modal.component.ts         # RF009
         ├── tabela-vida.component.ts            # RF010 (Aba 2)
-        └── tabela-media.component.ts           # RF011 (Aba 3)
+        ├── tabela-media.component.ts           # RF011 (Aba 3)
+        ├── matriz-k.component.ts               # RF012 (Aba 4)
+        ├── correlacao-regressao.component.ts   # RF013–RF014 (Aba 5)
+        ├── graficos-estagio-critico.component.ts # RF015–RF016 (Aba 6)
+        └── ranking-criticidade.component.ts    # RF017–RF018 (Aba 7)
 ```
 
 ## Endpoints REST (Tabela 43 do DERS)
@@ -94,13 +98,27 @@ Sobre Lx, o enunciado e a planilha `dados.xlsx` divergem, por isso a tela tem um
 - **Soma da fase (RN010 literal):** `Lx = Σ das contagens apenas da fase x`. Com os dados do script, algumas transições
   ficam com dx e k negativos.
 
+## Estatística das Abas 4 a 7
+
+Tudo é calculado pelo `LifeTableMathEngine` (backend, devolvido em `GET /api/cenarios/:id` e `POST /api/analise/calcular`)
+e pelo espelho `life-table.math.ts` no frontend, que recalcula as abas via Signals a cada edição.
+
+- **Matriz de k (RF012):** kx de cada talhão por fase e Ktotal; rodapé com Σ, média, desvio padrão amostral (n − 1),
+  `EP = s/√n` e `%K = 100·k̄x/K̄`.
+- **Correlação (RF013):** matriz triangular de Pearson entre as fases e Ktotal; para cada fase × Ktotal,
+  `t = r·√((n − 2)/(1 − r²))` com gl = n − 2 e valor-p bilateral exato (função beta incompleta).
+- **ANOVA (RF014):** regressão `k̂x = a + b·Ktotal` com R, R², R² ajustado, erro padrão, quadro de ANOVA
+  (gl, SQ, QM, F, p) e coeficientes com erro padrão, t, p e IC 95 %.
+- **Estágio crítico (RF015–RF016):** maior bi de Podoler & Rogers (Σbi = 1), barras de bi, flutuação de kx × Ktotal
+  por talhão (Varley & Gradwell) e dispersão com reta ajustada, todos em SVG com `viewBox`.
+- **Ranking (RF017–RF018):** pódio e tabela hierárquica por quatro critérios: bi + r, MIx, 1/Sx e R²/F.
+
+Conferência com a `dados.xlsx` (abas "FASE DE MORTALIDADE", "correlacao", "Ovo" e "N3"): r(Ov × K) = 0,7005;
+regressão de Ovo com b = 0,4391, F = 7,7062, p = 0,0241 e IC 95 % de b = [0,0743; 0,8038]; regressão de N3 com
+F = 1,1366 e p = 0,3175. Os testes em `src/app/app.spec.ts` (`npm test`) verificam esses valores.
+
 ## Telas
 
-0. Central de Cenários · 1. Coleta & Amostras (grade + mapa Leaflet) · 2. Tabela de Vida por Talhão · 3. Tabela Média & MI.
+0. Central de Cenários · 1. Coleta & Amostras (grade + mapa Leaflet) · 2. Tabela de Vida por Talhão · 3. Tabela Média & MI ·
+4. Matriz de k · 5. Correlação & ANOVA · 6. Gráficos do Estágio Crítico · 7. Ranking de Criticidade.
 Assistente de 3 etapas no botão **+ Nova Coleta** e importação TSV no botão **Importar Planilha / TSV** do cabeçalho.
-
-## Próxima entrega
-
-As Abas 4 a 7 (Matriz de k, Correlação/ANOVA, Gráficos SVG e Ranking, RF012–RF018) aparecem desabilitadas no menu.
-O `LifeTableMathEngine` já calcula o coeficiente angular de Podoler & Rogers, usado no diagnóstico do estágio crítico
-na Central de Cenários.

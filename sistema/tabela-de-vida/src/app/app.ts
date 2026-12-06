@@ -7,6 +7,10 @@ import { ColetaDadosComponent } from './components/coleta-dados.component';
 import { ImportarModalComponent } from './components/importar-modal.component';
 import { TabelaVidaComponent } from './components/tabela-vida.component';
 import { TabelaMediaComponent } from './components/tabela-media.component';
+import { MatrizKComponent } from './components/matriz-k.component';
+import { CorrelacaoRegressaoComponent } from './components/correlacao-regressao.component';
+import { GraficosEstagioCriticoComponent } from './components/graficos-estagio-critico.component';
+import { RankingCriticidadeComponent } from './components/ranking-criticidade.component';
 
 /** Shell da SPA: cabeçalho com o cenário ativo, abas analíticas e modais. */
 @Component({
@@ -18,6 +22,10 @@ import { TabelaMediaComponent } from './components/tabela-media.component';
     ImportarModalComponent,
     TabelaVidaComponent,
     TabelaMediaComponent,
+    MatrizKComponent,
+    CorrelacaoRegressaoComponent,
+    GraficosEstagioCriticoComponent,
+    RankingCriticidadeComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -34,8 +42,11 @@ export class App {
     { id: 1, label: '1. Coleta & Amostras' },
     { id: 2, label: '2. Tabela de Vida por Talhão' },
     { id: 3, label: '3. Tabela Média & MI' },
+    { id: 4, label: '4. Matriz de k' },
+    { id: 5, label: '5. Correlação & ANOVA' },
+    { id: 6, label: '6. Gráficos do Estágio Crítico' },
+    { id: 7, label: '7. Ranking de Criticidade' },
   ];
-  readonly abasFuturas = ['4. Matriz de k', '5. Correlação & ANOVA', '6. Gráficos do Estágio Crítico', '7. Ranking de Criticidade'];
 
   constructor() {
     this.selecao.carregarCatalogos();

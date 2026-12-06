@@ -27,9 +27,6 @@
   @for (a of abas; track a.id) {
     <button class="tab" [class.active]="service.abaAtiva() === a.id" (click)="service.abaAtiva.set(a.id)">{{ a.label }}</button>
   }
-  @for (f of abasFuturas; track f) {
-    <button class="tab futura" disabled title="Prevista para a próxima entrega (RF012–RF018)">{{ f }}</button>
-  }
 </nav>
 
 <main class="content">
@@ -38,6 +35,10 @@
     @case (1) { <app-coleta-dados /> }
     @case (2) { <app-tabela-vida /> }
     @case (3) { <app-tabela-media /> }
+    @case (4) { <app-matriz-k /> }
+    @case (5) { <app-correlacao-regressao /> }
+    @case (6) { <app-graficos-estagio-critico /> }
+    @case (7) { <app-ranking-criticidade /> }
   }
 </main>
 

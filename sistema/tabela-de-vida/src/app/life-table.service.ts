@@ -14,7 +14,7 @@ import {
 import { CompleteAnalysis, lifeTableMath } from './life-table.math';
 import { SelecaoContextService } from './selecao-context.service';
 
-export type AbaId = 0 | 1 | 2 | 3;
+export type AbaId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 /**
  * Estado central da aplicação: cenários carregados da API, cenário ativo, talhão selecionado e
@@ -48,9 +48,20 @@ export class LifeTableService {
     this.plots().map((p) => lifeTableMath.computeLifeTableForPlot(p, this.stages(), this.opts())),
   );
   readonly meanLifeTable = computed(() => lifeTableMath.computeMeanLifeTable(this.plots(), this.stages(), this.opts()));
+  /** RF012 — matriz de kx por talhão com Σ, média, s, EP e %Ktotal. */
+  readonly kSummaryStats = computed(() => lifeTableMath.computeKSummaryStats(this.plotLifeTables(), this.stages()));
+  /** RF013 — matriz triangular de Pearson e testes t de cada fase vs Ktotal. */
+  readonly correlationMatrix = computed(() => lifeTableMath.computeCorrelationMatrix(this.plotLifeTables(), this.stages()));
+  /** RF014 — ANOVA da regressão k̂x = a + b·Ktotal para cada fase imatura. */
+  readonly anovaResults = computed(() => lifeTableMath.computeAnovaResults(this.plotLifeTables(), this.stages()));
+  /** RF015/RF016 — inclinações bi (Podoler & Rogers) e estágio crítico. */
   readonly criticalStageAnalysis = computed(() =>
-    lifeTableMath.computeCriticalStages(this.plotLifeTables(), this.stages()),
+    lifeTableMath.computeCriticalStages(this.plotLifeTables(), this.stages(), this.anovaResults()),
   );
+  readonly criticalStage = computed(() => {
+    const cs = this.criticalStageAnalysis();
+    return cs.length ? cs.reduce((best, c) => (c.bi > best.bi ? c : best), cs[0]) : null;
+  });
 
   /** Análise completa de qualquer cenário (usada na prévia da Central de Cenários). */
   analisar(c: CenarioAnalitico): CompleteAnalysis {
