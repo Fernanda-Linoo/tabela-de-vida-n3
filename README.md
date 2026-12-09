@@ -12,17 +12,29 @@ Backend + frontend + banco cobrindo os requisitos **RF001 a RF018** do DERS (ent
 
 ## Como executar
 
-Pré-requisitos: **Node.js 20+** e **PostgreSQL 14+** rodando localmente.
+Pré-requisitos: **Node.js 22.22+ (ou 24.15+)** e **PostgreSQL 14+** rodando localmente.
 
 ```bash
 cd sistema
-./start-backend.sh     # 1º terminal — cria .env, o banco e aplica o script.sql se necessário; sobe a API em :3000
-./start-frontend.sh    # 2º terminal — sobe o Angular em http://localhost:4200
+./start-backend.sh     # 1º terminal: cria .env, o papel/banco no PostgreSQL e aplica o script.sql; API em :3000
+./start-frontend.sh    # 2º terminal: sobe o Angular em http://localhost:4200
 ```
 
 Por padrão o backend conecta em `postgres:postgres@localhost:5432/tabela_vida`. Para outro usuário ou senha,
 edite `sistema/backend/.env` (criado a partir de `.env.example` na primeira execução).
 Para restaurar a carga inicial: `POST http://localhost:3000/api/database/seed` ou `npm run seed` dentro de `backend/`.
+
+### macOS (Homebrew)
+
+```bash
+brew install node@22 postgresql@16
+brew link --force node@22
+brew services start postgresql@16
+cd sistema && ./start-backend.sh      # cria sozinho o papel "postgres" (senha "postgres") se ele não existir
+```
+
+No Homebrew o superusuário padrão do PostgreSQL é o seu usuário do macOS; o `start-backend.sh` usa esse acesso
+para criar o papel do `.env` na primeira execução.
 
 **Fotos das culturas e pragas:** o banco referencia `assets/culturas/*.jpg` e `assets/pragas/*.jpg`. Descompacte o
 `fotos_pragas_e_culturas.zip` do Classroom em `sistema/tabela-de-vida/public/assets/`, mantendo as subpastas
@@ -80,7 +92,7 @@ sistema/
 | PATCH | `/api/cenarios/:id/talhoes/:num/amostras/:idx` | Ajuste fino de lat/lng de uma amostra |
 | POST | `/api/cenarios/:id/talhoes/:num/mover-regiao` | Translada o talhão para a coordenada clicada |
 | POST | `/api/cenarios/:id/duplicar` | Clona o cenário inteiro em uma transação |
-| DELETE | `/api/cenarios/:id` | Exclui em cascata (bloqueia a exclusão do último cenário) |
+| DELETE | `/api/cenarios/:id` | Exclui em cascata (o último cenário não pode ser excluído: HTTP 400, RN006) |
 | POST | `/api/analise/calcular` | Executa o `LifeTableMathEngine` sobre um payload |
 
 Todas as consultas usam parâmetros posicionais (`$1, $2…`). Escritas em mais de uma tabela rodam em `BEGIN/COMMIT/ROLLBACK`.
@@ -97,6 +109,16 @@ Sobre Lx, o enunciado e a planilha `dados.xlsx` divergem, por isso a tela tem um
   Reproduz exatamente as colunas lx, dx, 100qx e k da `dados.xlsx` (Talhão 1: Lx = 101, 64, 61, 57, 36, 36; k(Ov) = 0,1981).
 - **Soma da fase (RN010 literal):** `Lx = Σ das contagens apenas da fase x`. Com os dados do script, algumas transições
   ficam com dx e k negativos.
+
+## Testes
+
+- **Plano de testes do professor (TP-2026-WEB-01, `suites_de_testes_azure.pdf`):** `sistema/testes/plano_testes_azure.py`
+  executa as 12 suítes (TS-01 a TS-12) no navegador contra o sistema real e confere a persistência pela API.
+  Resultado atual: **46/46 passos aprovados**. Com backend e frontend rodando:
+  `pip install playwright && python -m playwright install chromium && python sistema/testes/plano_testes_azure.py`.
+  O script cria e apaga cenários e restaura a carga inicial ao terminar.
+- **Testes unitários do motor:** `cd sistema/tabela-de-vida && npm test` (conferem Lx, kx, Pearson, ANOVA e Σbi
+  com a planilha `dados.xlsx`).
 
 ## Estatística das Abas 4 a 7
 

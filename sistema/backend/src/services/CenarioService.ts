@@ -258,7 +258,7 @@ export class CenarioService {
   async excluir(id: string): Promise<{ ok: true; id: string }> {
     await this.obter(id);
     if ((await this.cenarioRepo.contarCenarios()) <= 1) {
-      throw ApiException.conflict('Não é possível excluir o único cenário cadastrado.');
+      throw ApiException.badRequest('Não é possível excluir o único cenário cadastrado (RN006).');
     }
     await this.cenarioRepo.excluirCenario(id);
     return { ok: true, id };
