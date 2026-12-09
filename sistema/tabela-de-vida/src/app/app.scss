@@ -14,8 +14,10 @@
 .top-actions { display: flex; gap: 8px; }
 .top-actions .btn { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.25); color: #fff; }
 .top-actions .btn:hover { background: rgba(255, 255, 255, 0.22); }
-.tabs { display: flex; gap: 2px; padding: 0 24px; background: #fff; border-bottom: 1px solid var(--linha); overflow-x: auto; position: sticky; top: 0; z-index: 1000; }
-.tab { border: none; background: none; padding: 12px 14px; font: inherit; font-weight: 600; color: var(--tinta-2); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2px; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--linha); position: sticky; top: 0; z-index: 1000; }
+.tab { border: none; background: none; padding: 11px 9px; font: inherit; font-size: 0.86rem; font-weight: 600; color: var(--tinta-2); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+@media (max-width: 1300px) { .tabs { padding: 0 8px; } .tab { padding: 9px 6px; font-size: 0.78rem; } }
+@media (max-width: 640px) { .tabs { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; } }
 .tab:hover { color: var(--verde-700); }
 .tab.active { color: var(--verde-800); border-bottom-color: var(--verde-600); }
 .content { padding: 20px 24px 60px; max-width: 1500px; margin: 0 auto; }
